@@ -1,0 +1,47 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Log In
+{% endblock %}
+
+{% block main %}
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <h1 class="login-title">Lost in SH</h1>
+
+        <p class="login-subtitle">
+            Explore. Experience. Remember.
+        </p>
+
+        <form action="/login" method="post">
+
+            <input autocomplete="off"
+                   autofocus
+                   class="form-control"
+                   name="username"
+                   placeholder="Username"
+                   type="text">
+
+            <input class="form-control"
+                   name="password"
+                   placeholder="Password"
+                   type="password">
+
+            <button class="btn btn-primary" type="submit">
+                Log In
+            </button>
+
+        </form>
+
+        <p class="text-center mt-4">
+            <a href="/register">Need an account? Register</a>
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

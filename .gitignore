@@ -1,0 +1,12 @@
+# Ignore Flask sessions
+flask_session/
+
+# Ignore the local database
+account
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+
+# Ignore environment variables if you create a .env file later
+.env

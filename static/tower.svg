@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 340" fill="currentColor">
+  <!-- Antenna -->
+  <rect x="57" y="0" width="6" height="70"/>
+
+  <!-- Top small connector -->
+  <rect x="53" y="68" width="14" height="8"/>
+
+  <!-- Small top ball -->
+  <circle cx="60" cy="88" r="14"/>
+
+  <!-- Upper shaft -->
+  <rect x="55" y="100" width="10" height="25"/>
+
+  <!-- Large upper ball -->
+  <circle cx="60" cy="140" r="28"/>
+
+  <!-- Middle shaft with ladder windows -->
+  <rect x="52" y="167" width="16" height="90"/>
+
+  <!-- Ladder windows (white cutouts) -->
+  <rect x="55" y="175" width="10" height="9" fill="white"/>
+  <rect x="55" y="191" width="10" height="9" fill="white"/>
+  <rect x="55" y="207" width="10" height="9" fill="white"/>
+  <rect x="55" y="223" width="10" height="9" fill="white"/>
+  <rect x="55" y="239" width="10" height="9" fill="white"/>
+
+  <!-- Large lower ball -->
+  <circle cx="60" cy="278" r="34"/>
+
+  <!-- Base legs -->
+  <line x1="60" y1="308" x2="22" y2="338"
+        stroke="currentColor" stroke-width="9"
+        stroke-linecap="round"/>
+  <line x1="60" y1="308" x2="60" y2="340"
+        stroke="currentColor" stroke-width="9"
+        stroke-linecap="round"/>
+  <line x1="60" y1="308" x2="98" y2="338"
+        stroke="currentColor" stroke-width="9"
+        stroke-linecap="round"/>
+
+  <!-- Cross bar on legs -->
+  <line x1="30" y1="326" x2="90" y2="326"
+        stroke="currentColor" stroke-width="7"
+        stroke-linecap="round"/>
+</svg>

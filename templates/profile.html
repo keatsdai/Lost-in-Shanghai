@@ -1,0 +1,218 @@
+{% extends "layout.html" %}
+{% block title %}My Profile{% endblock %}
+{% block main %}
+
+<div class="profile-page">
+    <div class="profile-inner">
+
+        <!-- Heading -->
+        <h1 class="page-heading"
+            style="padding: 0 !important; margin-bottom: 32px;">
+            My Profile
+        </h1>
+
+        <!-- ── Main card ───────────────────────────────────── -->
+        <div class="profile-main-card">
+
+            <!-- ── My Identity ─────────────────────────────── -->
+            <div class="profile-identity-section">
+                <p class="profile-section-label">My Identity</p>
+
+                <div style="display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 32px;
+                            align-items: start;">
+
+                    <!-- Left — identity title -->
+                    <div>
+                        <p class="profile-big-label">
+                            {{ profile.identity }}
+                        </p>
+                    </div>
+
+                    <!-- Right — stats -->
+                    <div style="display: flex;
+                                flex-direction: column;
+                                gap: 18px;">
+
+                        <!-- Favorite type -->
+                        <div>
+                            <p class="profile-stat-label">Favorite Type</p>
+                            <p class="profile-stat-val">
+                                {% if profile.total > 0 %}
+                                    {{ profile.favorite_activity }}
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Average rating -->
+                        <div>
+                            <p class="profile-stat-label">Avg Rating</p>
+                            <p class="profile-stat-val">
+                                {% if profile.total > 0 %}
+                                    {{ profile.average }} / 5
+                                {% else %}
+                                    —
+                                {% endif %}
+                            </p>
+                        </div>
+
+                        <!-- Spots visited -->
+                        <div>
+                            <p class="profile-stat-label">Spots Visited</p>
+                            <p class="profile-stat-val">
+                                {{ profile.total }}
+                                <span style="font-size: 0.75rem;
+                                             color: rgba(255,255,255,0.3);
+                                             font-weight: 400;
+                                             margin-left: 4px;">
+                                    experiences
+                                </span>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── My Preference ───────────────────────────────────────── -->
+            <div class="profile-bottom-row">
+                <div class="profile-preference-section">
+                    <p class="profile-section-label">My Preference</p>
+
+                    {% if profile.total > 0 %}
+
+                    <div class="pref-matrix-wrap">
+
+                        <!-- Y axis label — top -->
+                        <div class="pref-matrix-row">
+                            <div class="pref-axis-y-label">Intense</div>
+                        </div>
+
+                        <!-- Matrix box -->
+                        <div class="pref-matrix-row pref-matrix-mid">
+
+                            <!-- Y axis label — bottom side label -->
+                            <div class="pref-axis-x-labels">
+                                <span>Solo</span>
+                                <span>Social</span>
+                            </div>
+
+                            <div class="pref-matrix-box" id="prefMatrix">
+
+                            <!-- Quadrant dividing lines -->
+                            <div class="pref-matrix-hline"></div>
+                            <div class="pref-matrix-vline"></div>
+
+                            <!-- Standout quadrant labels -->
+                            <span class="pref-quad-label"
+                                style="top:25%; left:25%; transform:translate(-50%,-50%);">
+                                Intense Solo
+                            </span>
+                            <span class="pref-quad-label"
+                                style="top:25%; left:75%; transform:translate(-50%,-50%);">
+                                Intense Social
+                            </span>
+                            <span class="pref-quad-label"
+                                style="top:75%; left:25%; transform:translate(-50%,-50%);">
+                                Chill Solo
+                            </span>
+                            <span class="pref-quad-label"
+                                style="top:75%; left:75%; transform:translate(-50%,-50%);">
+                                Chill Social
+                            </span>
+
+                            <!-- ✅ Individual entry dots -->
+                            {% for entry in entries %}
+                                {% if entry.social_solo is not none
+                                and entry.chill_intense is not none %}
+                                    <div class="pref-entry-dot"
+                                        style="left:   {{ entry.social_solo }}%;
+                                                bottom: {{ entry.chill_intense }}%;"
+                                        data-title="{{ entry.title }}"
+                                        data-date="{{ entry.visit_date }}">
+                                        <div class="pref-entry-tooltip">
+                                            <strong>{{ entry.title }}</strong>
+                                            <span>{{ entry.visit_date }}</span>
+                                        </div>
+                                    </div>
+                                {% endif %}
+                            {% endfor %}
+
+                            <!-- ✅ Average dot — on top of all entry dots -->
+                            <div class="pref-dot"
+                                style="left:   {{ profile.social_solo_avg }}%;
+                                        bottom: {{ profile.chill_intense_avg }}%;">
+                                <div class="pref-dot-pulse"></div>
+                            </div>
+
+                        </div>
+
+                        <!-- Y axis label — bottom -->
+                        <div class="pref-matrix-row">
+                            <div class="pref-axis-y-label">Chill</div>
+                        </div>
+
+                    </div>
+
+                    <!-- Value readout below the matrix -->
+                    <div class="pref-matrix-readout">
+                        <span>
+                            {{ profile.social_solo_avg }}%
+                            <span class="pref-readout-dim">Social</span>
+                        </span>
+                        <span class="pref-readout-sep">·</span>
+                        <span>
+                            {{ profile.chill_intense_avg }}%
+                            <span class="pref-readout-dim">Intense</span>
+                        </span>
+                    </div>
+
+                    {% else %}
+                        <p style="color: rgba(255,255,255,0.25);
+                                font-size: 0.82rem;
+                                margin-top: 12px;">
+                            Add entries to see your preference profile.
+                        </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+            <!-- ── Next Time Recommendation ────────────────── -->
+            <div style="padding: 28px 36px;
+                        border-top: 1px solid rgba(255,255,255,0.07);">
+
+                <p class="profile-section-label">
+                    Next Time Recommendation
+                </p>
+
+                <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+
+                    {% for r in profile.recommendations %}
+                        <!-- ✅ Only fires when list is non-empty -->
+                        <div class="rec-card">
+                            <span style="color: #f0c468; margin-right: 8px;">✦</span>
+                            {{ r }}
+                        </div>
+
+                    {% else %}
+                        <!-- ✅ Fires correctly because build_profile returns []
+                             for new users instead of a string inside a list  -->
+                        <p style="color: rgba(255,255,255,0.25);
+                                  font-size: 0.82rem;">
+                            Log more entries to unlock recommendations.
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+            </div>
+
+        </div><!-- /.profile-main-card -->
+    </div><!-- /.profile-inner -->
+</div><!-- /.profile-page -->
+
+{% endblock %}

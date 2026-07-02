@@ -1,0 +1,214 @@
+{% extends "layout.html" %}
+
+{% block title %}{{ entry.title }}{% endblock %}
+
+{% block main %}
+
+{% set labels = ['','Not great','It was ok','Liked it','Really good','Unforgettable'] %}
+{% set pl     = entry.place.split(', ')    if entry.place    else [] %}
+{% set al     = entry.activity.split(', ') if entry.activity else [] %}
+
+<div class="entry-detail-page">
+    <div class="entry-inner">
+
+        <!-- Back link -->
+        <a href="/journal" class="entry-back-link">← All Journeys</a>
+
+        <!-- Main card -->
+        <div class="entry-glass-card">
+
+            <!-- Top: date + title + rating -->
+            <div class="entry-card-top">
+
+                <div class="entry-card-date">{{ entry.visit_date }}</div>
+
+                <h1 class="entry-card-title">{{ entry.title }}</h1>
+
+                <div class="entry-card-rating">
+                    <div class="tower-rating">
+                        {% for i in range(entry.rating | int) %}
+                            <span class="tower-icon filled"></span>
+                        {% endfor %}
+                        {% for i in range(5 - entry.rating | int) %}
+                            <span class="tower-icon empty"></span>
+                        {% endfor %}
+                    </div>
+                    {% if entry.rating | int > 0 %}
+                        <span class="rating-word">
+                            {{ labels[entry.rating | int] }}
+                        </span>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <!-- Body -->
+            <div class="entry-card-body">
+
+                <!-- Spots -->
+                {% if pl %}
+                <div>
+                    <p class="entry-section-heading">Spots Visited</p>
+                    <div class="entry-spots-list">
+                        {% for i in range(pl | length) %}
+                            <div class="entry-spot-row">
+                                <div class="entry-spot-num">{{ i + 1 }}</div>
+                                <div>
+                                    <div class="entry-spot-name">
+                                        {{ pl[i] }}
+                                    </div>
+                                    {% if i < al | length %}
+                                        <span class="entry-spot-act">
+                                            {{ al[i] | replace('_',' ') | title }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Comment -->
+                {% if entry.comment %}
+                <div>
+                    <p class="entry-section-heading">Memory</p>
+                    <div class="entry-comment-block">
+                        "{{ entry.comment }}"
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Vibe sliders -->
+                {% if entry.social_solo is not none
+                   or entry.chill_intense is not none %}
+                <div>
+                    <p class="entry-section-heading">Vibe</p>
+                    <div style="display:flex; flex-direction:column; gap:16px;">
+
+                        <!-- Solo vs Social -->
+                        <div>
+                            <div style="display:flex;
+                                        justify-content:space-between;
+                                        margin-bottom:6px;">
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:rgba(255,255,255,0.35);">
+                                    Solo                   <!-- ✅ left -->
+                                </span>
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:#f0c468;
+                                             font-weight:600;">
+                                    {{ entry.social_solo }}%   <!-- ✅ fixed -->
+                                </span>
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:rgba(255,255,255,0.35);">
+                                    Social                 <!-- ✅ right fixed -->
+                                </span>
+                            </div>
+                            <div style="height:4px; border-radius:99px;
+                                        background:rgba(255,255,255,0.1);
+                                        overflow:hidden;">
+                                <div style="height:100%;
+                                            width:{{ entry.social_solo }}%;
+                                            background:#f0c468;
+                                            border-radius:99px;
+                                            transition:width 0.4s ease;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chill vs Intense -->
+                        <div>
+                            <div style="display:flex;
+                                        justify-content:space-between;
+                                        margin-bottom:6px;">
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:rgba(255,255,255,0.35);">
+                                    Chill
+                                </span>
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:#f0c468;
+                                             font-weight:600;">
+                                    {{ entry.chill_intense }}%
+                                </span>
+                                <span style="font-size:0.68rem;
+                                             letter-spacing:2px;
+                                             text-transform:uppercase;
+                                             color:rgba(255,255,255,0.35);">
+                                    Intense
+                                </span>
+                            </div>
+                            <div style="height:4px; border-radius:99px;
+                                        background:rgba(255,255,255,0.1);
+                                        overflow:hidden;">
+                                <div style="height:100%;
+                                            width:{{ entry.chill_intense }}%;
+                                            background:#f0c468;
+                                            border-radius:99px;
+                                            transition:width 0.4s ease;">
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Photos -->
+                {% if entry.photos %}
+                <div>
+                    <p class="entry-section-heading">Photos</p>
+                    <div class="entry-photos-grid">
+                        {% for photo in entry.photos.split(',') %}
+                            {% if photo.strip() %}
+                                <img src="/static/uploads/{{ photo.strip() }}"
+                                     alt="Photo from {{ entry.title }}">
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div><!-- /entry-card-body -->
+
+            <!-- Footer -->
+            <div class="entry-card-footer">
+
+                <a href="/journal" class="btn-back-journeys">
+                    ← All Journeys
+                </a>
+
+                <div style="display:flex; gap:10px;">
+
+                    <a href="/entry/{{ entry.id }}/edit"
+                       class="btn-edit-entry">
+                        ✎ Edit Entry
+                    </a>
+
+                    <form method="POST"
+                          action="/delete-entry/{{ entry.id }}"
+                          onsubmit="return confirm('Delete this entry?')">
+                        <button type="submit" class="btn-delete-entry">
+                            ✕ Delete Entry
+                        </button>
+                    </form>
+
+                </div>
+            </div><!-- /entry-card-footer -->
+
+        </div><!-- /entry-glass-card -->
+
+    </div><!-- /entry-inner -->
+</div><!-- /entry-detail-page -->
+
+{% endblock %}

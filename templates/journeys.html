@@ -1,0 +1,115 @@
+{% extends "layout.html" %}
+
+{% block title %}My Journeys{% endblock %}
+
+{% block main %}
+<div class="journeys-page">
+    <div class="journeys-inner">
+
+        <!-- Heading -->
+        <h1 class="page-heading" style="text-align:center; margin-bottom:28px;">
+            My Journeys
+        </h1>
+
+        <!-- New Entry button -->
+        <div style="text-align:center; margin-bottom:20px;">
+            <a href="/journal/new" class="btn-new-entry">+ New Entry</a>
+        </div>
+
+        {% if entries %}
+
+            <!-- Count -->
+            <p class="journey-count" style="text-align:center;">
+                <span>{{ entries | length }}</span>
+                experience{{ 's' if entries | length != 1 else '' }} logged
+            </p>
+
+            <!-- Cards -->
+            <div class="journey-cards-list">
+                {% for entry in entries %}
+
+                    {% set dp     = entry.visit_date.split('-') %}
+                    {% set months = ['Jan','Feb','Mar','Apr','May','Jun',
+                                     'Jul','Aug','Sep','Oct','Nov','Dec'] %}
+                    {% set mon    = months[(dp[1] | int) - 1]
+                                    if dp | length >= 2 else '' %}
+
+                    <a href="/entry/{{ entry.id }}" class="journey-card-link">
+                        <div class="journey-card">
+
+                            <!-- Date -->
+                            <div class="jcard-date">
+                                <div class="jd-day">
+                                    {{ dp[2] if dp | length >= 3 else '—' }}
+                                </div>
+                                <div class="jd-month">{{ mon }}</div>
+                                <div class="jd-year">
+                                    {{ dp[0] if dp | length >= 1 else '' }}
+                                </div>
+                            </div>
+
+                            <!-- Content -->
+                            <div class="jcard-content">
+
+                                <div class="jcard-title">{{ entry.title }}</div>
+
+                                {% set pl = entry.place.split(', ')
+                                            if entry.place else [] %}
+                                {% set al = entry.activity.split(', ')
+                                            if entry.activity else [] %}
+
+                                <div class="jcard-spots">
+                                    {% for i in range(pl | length) %}
+                                        <div class="jcard-chip">
+                                            {{ pl[i] }}
+                                            {% if i < al | length %}
+                                                <span class="chip-act">
+                                                    · {{ al[i] | replace('_',' ') | title }}
+                                                </span>
+                                            {% endif %}
+                                        </div>
+                                    {% endfor %}
+                                </div>
+
+                                {% if entry.comment %}
+                                    <div class="jcard-comment">
+                                        "{{ entry.comment }}"
+                                    </div>
+                                {% endif %}
+
+                            </div>
+
+                            <!-- Rating + arrow -->
+                            <div class="jcard-right">
+                                <div class="tower-rating-sm">
+                                    {% for i in range(entry.rating | int) %}
+                                        <span class="tower-icon filled"></span>
+                                    {% endfor %}
+                                    {% for i in range(5 - entry.rating | int) %}
+                                        <span class="tower-icon empty"></span>
+                                    {% endfor %}
+                                </div>
+                                <div class="jcard-arrow">→</div>
+                            </div>
+
+                        </div>
+                    </a>
+
+                {% endfor %}
+            </div>
+
+        {% else %}
+
+            <div class="journeys-empty">
+                <span class="empty-icon">✦ ✦ ✦</span>
+                <p>No journeys yet — start exploring Shanghai!</p>
+                <a href="/journal/new" class="btn-new-entry">
+                    Log your first entry
+                </a>
+            </div>
+
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

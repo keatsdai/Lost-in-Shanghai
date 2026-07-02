@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+
+{% block title %}
+    Oops
+{% endblock %}
+
+{% block main %}
+<div class="apology-page">
+    <div class="login-card apology-card">
+
+        <!-- Title -->
+        <h1 class="login-title apology-title">Oops.</h1>
+
+        <!-- Error Code -->
+        <p class="apology-code">{{ top }}</p>
+
+        <!-- Error Message -->
+        <p class="apology-message">{{ bottom }}</p>
+
+        <!-- Back Button -->
+        <a href="javascript:history.back()" class="btn btn-primary mt-3">
+            ← Go Back
+        </a>
+
+    </div>
+</div>
+{% endblock %}

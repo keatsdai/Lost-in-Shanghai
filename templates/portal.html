@@ -1,0 +1,297 @@
+{% extends "layout.html" %}
+{% block title %}Portal{% endblock %}
+{% block main %}
+
+<style>
+    /* ── Full page background ─────────────────────────────── */
+    .portal-page {
+        min-height: 100vh;
+        width: 100vw;
+        background:
+            linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.70)),
+            url("/static/lost_path.jpg");
+        background-size: cover;
+        background-position: center;
+        background-attachment: scroll;
+        padding: 40px 0 80px 0;
+    }
+
+    main.container:has(.portal-page) {
+        padding: 0 !important;
+        max-width: 100% !important;
+        margin: 0 !important;
+    }
+
+    /* ── Inner wrap ───────────────────────────────────────── */
+    .portal-inner {
+        padding: 0 clamp(40px, 15vw, 300px);
+    }
+
+    /* ── Hero ─────────────────────────────────────────────── */
+    .portal-hero {
+        padding: 60px 0 50px;
+    }
+
+    .portal-hero h1 {
+        font-family: "Britannic Bold", sans-serif;
+        font-size: clamp(2.2rem, 6vw, 4rem);
+        font-weight: bold;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+        color: #fff;
+    }
+
+    .portal-hero p {
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.55);
+        letter-spacing: 1px;
+        margin: 0;
+    }
+
+    /* ── Section rows ─────────────────────────────────────── */
+    .portal-section {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 40px;
+        padding: 36px 40px;
+        background: transparent;
+        border: none;
+        border-radius: 0;
+        margin-bottom: 0;
+    }
+
+    .portal-section-left { flex: 1; min-width: 0; }
+
+    .portal-section-left h2 {
+        font-size: 1.6rem;
+        font-weight: 600;
+        color: #fff;
+        letter-spacing: 1px;
+        margin-bottom: 10px;
+    }
+
+    .portal-section-left p {
+        font-size: 0.88rem;
+        color: rgba(255,255,255,0.5);
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .portal-section-left p strong {
+        color: rgba(255,255,255,0.85);
+    }
+
+    .portal-section-right {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-shrink: 0;
+        min-width: 180px;
+    }
+
+    /* ── Buttons ──────────────────────────────────────────── */
+    .portal-btn {
+        display: block;
+        text-align: center;
+        padding: 13px 28px;
+        border-radius: 14px;
+        background: #d4a94d;
+        color: #000;
+        font-weight: 600;
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+        font-family: "Montserrat", sans-serif;
+        white-space: nowrap;
+    }
+
+    .portal-btn:hover {
+        background: #f0c468;
+        color: #000;
+        transform: translateY(-2px);
+        text-decoration: none;
+    }
+
+    /* ── Divider between rows ─────────────────────────────── */
+    .portal-row-divider {
+        border: none;
+        border-top: 1px solid rgba(255,255,255,0.07);
+        margin: 0;
+    }
+
+    /* ── Recent Entries ───────────────────────────────────── */
+    .portal-recent-heading {
+        font-size: 1.3rem;
+        font-weight: 300;
+        letter-spacing: 2px;
+        color: rgba(255,255,255,0.7);
+        margin: 40px 0 20px;
+    }
+
+    .recent-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 16px;
+    }
+
+    .recent-card {
+        background: rgba(0,0,0,0.45);
+        backdrop-filter: blur(14px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 16px;
+        padding: 20px;
+        text-decoration: none;
+        color: inherit;
+        display: block;
+        transition: border-color 0.2s, background 0.2s;
+    }
+
+    .recent-card:hover {
+        border-color: rgba(212,169,77,0.35);
+        background: rgba(0,0,0,0.58);
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .recent-card strong {
+        display: block;
+        font-size: 0.92rem;
+        color: #fff;
+        margin-bottom: 5px;
+    }
+
+    .recent-card .rc-place {
+        font-size: 0.78rem;
+        color: rgba(255,255,255,0.45);
+        margin-bottom: 8px;
+        display: block;
+    }
+
+    .recent-card .rc-date {
+        font-size: 0.7rem;
+        color: rgba(255,255,255,0.25);
+        letter-spacing: 1px;
+    }
+
+    .recent-card .tower-rating        { margin-bottom: 6px; }
+    .recent-card .tower-rating .tower-icon {
+        width: 10px;
+        height: 20px;
+        cursor: default;
+    }
+
+    /* ── Empty state ──────────────────────────────────────── */
+    .portal-empty {
+        color: rgba(255,255,255,0.25);
+        font-size: 0.85rem;
+        letter-spacing: 1px;
+        padding: 20px 0;
+    }
+
+    /* ── Responsive ───────────────────────────────────────── */
+    @media (max-width: 640px) {
+        .portal-section {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 24px;
+            padding: 28px 24px;
+        }
+
+        .portal-section-right { width: 100%; }
+        .portal-btn            { width: 100%; }
+    }
+</style>
+
+<div class="portal-page">
+    <div class="portal-inner">
+
+        <!-- ── Hero ───────────────────────────────────────── -->
+        <div class="portal-hero">
+            <h1>Lost in Shanghai</h1>
+            <p>Record your stories wz the City.</p>
+        </div>
+
+        <!-- ── One card — all three rows ──────────────────── -->
+        <div style="
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 22px;
+            overflow: hidden;
+            margin-bottom: 40px;
+        ">
+
+            <!-- Row 1: Journeys -->
+            <div class="portal-section">
+                <div class="portal-section-left">
+                    <h2>Journeys</h2>
+                    <p>Journal your nightlife in the city.</p>
+                </div>
+                <div class="portal-section-right">
+                    <a href="/journal"     class="portal-btn">Past Journeys</a>
+                    <a href="/journal/new" class="portal-btn">New Input</a>
+                </div>
+            </div>
+
+            <hr class="portal-row-divider">
+
+            <!-- Row 2: Map -->
+            <div class="portal-section">
+                <div class="portal-section-left">
+                    <h2>Map</h2>
+                    <p>Trace your driftings in Shanghai.</p>
+                </div>
+                <div class="portal-section-right">
+                    <a href="/map" class="portal-btn">Trace my Journey</a>
+                </div>
+            </div>
+
+            <hr class="portal-row-divider">
+
+            <!-- Row 3: My Profile -->
+            <div class="portal-section">
+                <div class="portal-section-left">
+                    <h2>My Profile</h2>
+                    <p>Solo? Social? Chill? Intense?</p>
+                </div>
+                <div class="portal-section-right">
+                    <a href="/profile" class="portal-btn">View Analysis</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ── Recent Entries ─────────────────────────────── -->
+        <p class="portal-recent-heading">Recent Entries</p>
+
+        <div class="recent-grid">
+            {% for entry in recent %}
+                <a href="/entry/{{ entry.id }}" class="recent-card">
+                    <strong>{{ entry.title }}</strong>
+                    <span class="rc-place">{{ entry.place }}</span>
+                    <div class="tower-rating">
+                        {% for i in range(entry.rating | int) %}
+                            <span class="tower-icon filled"></span>
+                        {% endfor %}
+                        {% for i in range(5 - entry.rating | int) %}
+                            <span class="tower-icon empty"></span>
+                        {% endfor %}
+                    </div>
+                    <span class="rc-date">{{ entry.visit_date }}</span>
+                </a>
+            {% else %}
+                <p class="portal-empty">
+                    No entries yet — start your journey!
+                </p>
+            {% endfor %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

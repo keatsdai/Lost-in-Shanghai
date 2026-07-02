@@ -1,0 +1,359 @@
+{% extends "layout.html" %}
+
+{% block title %}New Input{% endblock %}
+
+{% block main %}
+<div class="journal-page">
+
+    <!-- Back link -->
+    <div style="padding: 0 clamp(20px, 20vw, 400px); padding-top: 10px;">
+        <a href="/journal" class="entry-back-link">← All Journeys</a>
+    </div>
+
+    <h1 class="page-heading">My Journey</h1>
+
+    <div class="journal-form-wrap">
+        <div class="journal-form-card">
+            <h2 class="form-section-title">New Input</h2>
+
+            <form method="POST" action="/journal/new" enctype="multipart/form-data">
+
+                <!-- Date -->
+                <div class="form-group">
+                    <p class="input-label">Date</p>
+                    <input type="date" name="visit_date"
+                           class="form-control" required>
+                </div>
+
+                <!-- Title -->
+                <div class="form-group">
+                    <p class="input-label">Title / Theme</p>
+                    <input type="text" name="title" class="form-control"
+                           placeholder="e.g. say yes and let's go" required>
+                </div>
+
+                <!-- Spots + Activity -->
+                <div class="form-group">
+                    <p class="input-label">Spot(s) & Activity</p>
+                    <div id="spots-container">
+                        <div class="spot-row">
+                            <input type="text" name="place[]"
+                                   class="form-control spot-input"
+                                   placeholder="Place / Address" required>
+                            <select name="activity[]"
+                                    class="spot-activity-select" required>
+                                <option value="" disabled selected>Activity...</option>
+                                <option value="dining">🍽️ Dining</option>
+                                <option value="bars">🍸 Bars</option>
+                                <option value="clubbing">🎵 Clubbing</option>
+                                <option value="shows_movies">🎬 Shows & Movies</option>
+                                <option value="city_roaming">🚶 City Roaming</option>
+                                <option value="shopping">🛍️ Shopping</option>
+                                <option value="fun_experience">✨ FUN Experience</option>
+                            </select>
+                            <button type="button" class="btn-remove-spot"
+                                    onclick="removeSpot(this)"
+                                    style="display:none">✕</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add-spot"
+                            onclick="addSpot()">
+                        + Add another spot
+                    </button>
+                </div>
+
+                <!-- Rating -->
+                <div class="form-group">
+                    <p class="input-label">Rating</p>
+                    <div class="star-rating-input" id="tower-rating-input">
+                        <input type="hidden" name="rating"
+                               id="rating-value" value="0">
+                        <span class="tower-icon" data-value="1"></span>
+                        <span class="tower-icon" data-value="2"></span>
+                        <span class="tower-icon" data-value="3"></span>
+                        <span class="tower-icon" data-value="4"></span>
+                        <span class="tower-icon" data-value="5"></span>
+                    </div>
+                    <p class="star-hint" id="star-hint">Click to rate</p>
+                </div>
+
+                <!-- Social vs Solo slider -->
+                <div class="form-group">
+                    <p class="input-label">Vibe — Solo vs Social</p>
+                    <div class="vibe-slider-wrap">
+                        <div class="vibe-slider-labels">
+                            <span class="vibe-label-left">Solo</span>
+                            <span class="vibe-label-right">Social</span>
+                        </div>
+                        <input type="range"
+                               name="social_solo"
+                               id="socialSoloSlider"
+                               min="0" max="100" value="50"
+                               class="vibe-slider"
+                               oninput="updateSliderLabel('socialSoloSlider','socialSoloVal', socialSoloLabels)">
+                        <p class="vibe-slider-value" id="socialSoloVal">
+                            Balanced
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Chill vs Intense slider -->
+                <div class="form-group">
+                    <p class="input-label">Energy — Chill vs Intense</p>
+                    <div class="vibe-slider-wrap">
+                        <div class="vibe-slider-labels">
+                            <span class="vibe-label-left">Chill</span>
+                            <span class="vibe-label-right">Intense</span>
+                        </div>
+                        <input type="range"
+                               name="chill_intense"
+                               id="chillIntenseSlider"
+                               min="0" max="100" value="50"
+                               class="vibe-slider"
+                               oninput="updateSliderLabel('chillIntenseSlider','chillIntenseVal', chillIntenseLabels)">
+                        <p class="vibe-slider-value" id="chillIntenseVal">
+                            Balanced
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Comments -->
+                <div class="form-group">
+                    <p class="input-label">Comments</p>
+                    <textarea name="comment" class="form-control" rows="4"
+                    placeholder="What did I do? Who I went with? Something memorable? ..."></textarea>
+                </div>
+
+                <!-- Photos -->
+                <div class="form-group">
+                    <p class="input-label">Photos</p>
+                    <div class="photo-upload-zone"
+                         onclick="document.getElementById('photo-input').click()">
+                        <input type="file" id="photo-input" name="photos"
+                               multiple accept="image/*"
+                               style="display:none"
+                               onchange="previewPhotos(this)">
+                        <div class="upload-placeholder" id="upload-placeholder">
+                            <span class="upload-icon">📷</span>
+                            <span class="upload-text">Click to add photos</span>
+                        </div>
+                        <div id="photo-preview" class="photo-preview-grid"></div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-3">
+                    Save Entry
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    /* ── Vibe Slider ──────────────────────────────────────── */
+    .vibe-slider-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .vibe-slider-labels {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 2px;
+    }
+
+    .vibe-label-left,
+    .vibe-label-right {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.4);
+    }
+
+    .vibe-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 100%;
+        height: 4px;
+        border-radius: 99px;
+        background: linear-gradient(
+            to right,
+            #f0c468 0%,
+            #f0c468 50%,
+            rgba(255,255,255,0.15) 50%,
+            rgba(255,255,255,0.15) 100%
+        );
+        outline: none;
+        cursor: pointer;
+        border: none;
+    }
+
+    .vibe-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f0c468;
+        border: 2px solid #0d0d0d;
+        box-shadow: 0 0 6px rgba(240,196,104,0.5);
+        cursor: pointer;
+        transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .vibe-slider::-webkit-slider-thumb:hover {
+        transform: scale(1.2);
+        box-shadow: 0 0 12px rgba(240,196,104,0.7);
+    }
+
+    .vibe-slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #f0c468;
+        border: 2px solid #0d0d0d;
+        cursor: pointer;
+    }
+
+    .vibe-slider-value {
+        text-align: center;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: #f0c468;
+        margin: 4px 0 0;
+        min-height: 18px;
+        transition: opacity 0.2s;
+    }
+
+</style>
+
+<script>
+// ── Slider labels ─────────────────────────────────────────────
+const socialSoloLabels = ['Very Solo','Solo','Mostly Solo',
+                           'Balanced',
+                           'Mostly Social','Social','Very Social'];
+
+const chillIntenseLabels  = ['Very Chill','Chill','Mostly Chill',
+                              'Balanced',
+                              'Mostly Intense','Intense','Very Intense'];
+
+function updateSliderLabel(sliderId, valueId, labels) {
+    const slider  = document.getElementById(sliderId);
+    const display = document.getElementById(valueId);
+    const val     = parseInt(slider.value);
+
+    const index   = Math.round((val / 100) * (labels.length - 1));
+    display.textContent = labels[index];
+
+    slider.style.background = `linear-gradient(
+        to right,
+        #f0c468 0%,
+        #f0c468 ${val}%,
+        rgba(255,255,255,0.15) ${val}%,
+        rgba(255,255,255,0.15) 100%
+    )`;
+}
+
+updateSliderLabel('socialSoloSlider',   'socialSoloVal',   socialSoloLabels);
+updateSliderLabel('chillIntenseSlider', 'chillIntenseVal', chillIntenseLabels);
+
+
+// ── Dynamic spots ─────────────────────────────────────────────
+function addSpot() {
+    const container = document.getElementById('spots-container');
+    const div       = document.createElement('div');
+    div.className   = 'spot-row';
+    div.innerHTML   = `
+        <input type="text" name="place[]"
+               class="form-control spot-input"
+               placeholder="Place / Address" required>
+        <select name="activity[]" class="spot-activity-select" required>
+            <option value="" disabled selected>Activity...</option>
+            <option value="dining">🍽️ Dining</option>
+            <option value="bars">🍸 Bars</option>
+            <option value="clubbing">🎵 Clubbing</option>
+            <option value="shows_movies">🎬 Shows & Movies</option>
+            <option value="city_roaming">🚶 City Roaming</option>
+            <option value="shopping">🛍️ Shopping</option>
+            <option value="fun_experience">✨ FUN Experience</option>
+        </select>
+        <button type="button" class="btn-remove-spot"
+                onclick="removeSpot(this)">✕</button>
+    `;
+    container.appendChild(div);
+    updateRemoveButtons();
+}
+
+function removeSpot(btn) {
+    btn.closest('.spot-row').remove();
+    updateRemoveButtons();
+}
+
+function updateRemoveButtons() {
+    const rows = document.querySelectorAll('.spot-row');
+    rows.forEach(row => {
+        row.querySelector('.btn-remove-spot').style.display =
+            rows.length > 1 ? 'flex' : 'none';
+    });
+}
+
+// ── Tower rating ──────────────────────────────────────────────
+// ── Tower rating ──────────────────────────────────────────────
+const towers      = document.querySelectorAll('.tower-icon[data-value]');
+const ratingInput = document.getElementById('rating-value');
+const hint        = document.getElementById('star-hint');
+const hintTexts   = ['','Not great','It was ok','Liked it','Really good','Unforgettable'];
+
+// ✅ ADD these 3 lines — copied from editentry.html
+const existingRating = parseInt(ratingInput.value) || 0;
+towers.forEach((t, i) => t.classList.toggle('active', i < existingRating));
+hint.textContent = existingRating > 0 ? hintTexts[existingRating] : 'Click to rate';
+
+towers.forEach((tower, index) => {
+    tower.addEventListener('mouseover', () => {
+        towers.forEach((t, i) => t.classList.toggle('hover', i <= index));
+        hint.textContent = hintTexts[index + 1];
+    });
+    tower.addEventListener('mouseout', () => {
+        towers.forEach(t => t.classList.remove('hover'));
+        const current    = parseInt(ratingInput.value);
+        hint.textContent = current > 0 ? hintTexts[current] : 'Click to rate';
+    });
+    tower.addEventListener('click', () => {
+        const value       = index + 1;
+        ratingInput.value = value;
+        towers.forEach((t, i) => t.classList.toggle('active', i < value));
+        hint.textContent  = hintTexts[value];
+    });
+});
+
+// ── Photo preview ─────────────────────────────────────────────
+function previewPhotos(input) {
+    const preview     = document.getElementById('photo-preview');
+    const placeholder = document.getElementById('upload-placeholder');
+    preview.innerHTML = '';
+    if (input.files.length > 0) {
+        placeholder.style.display = 'none';
+        Array.from(input.files).forEach(file => {
+            const reader  = new FileReader();
+            reader.onload = (e) => {
+                const img     = document.createElement('img');
+                img.src       = e.target.result;
+                img.className = 'preview-img';
+                preview.appendChild(img);
+            };
+            reader.readAsDataURL(file);
+        });
+    } else {
+        placeholder.style.display = 'flex';
+    }
+}
+</script>
+
+{% endblock %}
